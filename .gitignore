@@ -1,0 +1,12 @@
+dist/
+.staging/
+node_modules/
+.cursor/
+logo制作/
+*.psd
+*.ai
+*.sketch
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

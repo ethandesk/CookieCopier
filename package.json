@@ -1,0 +1,14 @@
+{
+  "name": "cookie-copier",
+  "version": "1.0.0",
+  "description": "一键提取当前网页 Cookie 的 Chrome/Edge 扩展",
+  "scripts": {
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1",
+    "pack": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/pack.ps1",
+    "format": "prettier --write \"src/**/*.js\"",
+    "format:check": "prettier --check \"src/**/*.js\""
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  }
+}
