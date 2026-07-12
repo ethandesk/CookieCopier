@@ -1,0 +1,179 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  font-size: 13px;
+  color: #333;
+  background: #f8f9fa;
+}
+
+.container {
+  width: 320px;
+  padding: 14px 16px 16px;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+h2 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 0 0 14px;
+  font-size: 11px;
+  color: #666;
+}
+
+.section {
+  margin-bottom: 4px;
+}
+
+.hint {
+  margin: 0 0 10px;
+  font-size: 11px;
+  color: #666;
+  word-break: break-all;
+}
+
+.divider {
+  margin: 14px 0;
+  border: none;
+  border-top: 1px solid #e0e0e0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.switch-row input {
+  width: 18px;
+  height: 18px;
+}
+
+select {
+  min-width: 72px;
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.status {
+  margin: 12px 0;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+}
+
+.status-line {
+  margin: 4px 0;
+  line-height: 1.5;
+}
+
+.status-line .label {
+  color: #666;
+}
+
+.status-line.error {
+  color: #c0392b;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 12px;
+  text-align: center;
+  border-radius: 4px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn.primary {
+  border: none;
+  background: #2c7be5;
+  color: #fff;
+}
+
+.btn.primary:hover {
+  background: #1a68d1;
+}
+
+.btn.primary:disabled {
+  background: #9bbef0;
+  cursor: not-allowed;
+}
+
+.btn.secondary {
+  flex: 1;
+  border: 1px solid #2c7be5;
+  background: #fff;
+  color: #2c7be5;
+}
+
+.btn.secondary:hover {
+  background: #eef4fc;
+}
+
+.btn.link {
+  flex: 1;
+  border: 1px solid #ccc;
+  background: #fff;
+  color: #333;
+}
+
+.btn.link:hover {
+  background: #f0f0f0;
+}
+
+.extract-feedback {
+  margin: 8px 0 0;
+  font-size: 12px;
+  text-align: center;
+}
+
+.extract-feedback.success {
+  color: #27ae60;
+}
+
+.extract-feedback.warning {
+  color: #e67e22;
+}
+
+.extract-feedback.error {
+  color: #c0392b;
+}
+
+.status-success {
+  color: #27ae60;
+  font-weight: 600;
+}
+
+.status-failed {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+.status-skipped {
+  color: #e67e22;
+  font-weight: 600;
+}

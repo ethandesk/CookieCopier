@@ -1,4 +1,5 @@
 import { getCookieString } from './cookie-reader.js';
+import { handleKeepaliveMessage, initKeepalive } from './keepalive.js';
 
 const BADGE_CLEAR_MS = 2000;
 
@@ -38,10 +39,9 @@ async function showPageToast(tabId, message, type, text) {
   });
 }
 
-chrome.action.onClicked.addListener(async (tab) => {
+async function extractCookiesFromTab(tab) {
   if (isRestrictedUrl(tab.url)) {
-    showBadge(tab.id, '!', '#f44336');
-    return;
+    return { ok: false, error: 'restricted' };
   }
 
   try {
@@ -49,10 +49,11 @@ chrome.action.onClicked.addListener(async (tab) => {
 
     if (count === 0) {
       await showPageToast(tab.id, '当前页面没有可提取的 Cookie', 'warning', '');
-      return;
+      return { ok: false, error: 'empty' };
     }
 
     await showPageToast(tab.id, '提取并复制Cookie成功', 'success', text);
+    return { ok: true, count };
   } catch (err) {
     console.error('Cookie提取失败:', err);
     try {
@@ -60,5 +61,25 @@ chrome.action.onClicked.addListener(async (tab) => {
     } catch {
       showBadge(tab.id, '!', '#f44336');
     }
+    return { ok: false, error: 'failed' };
   }
+}
+
+initKeepalive();
+
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type === 'extractCookie') {
+    chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
+      const tab = tabs[0];
+      if (!tab?.id) {
+        sendResponse({ ok: false, error: 'no_tab' });
+        return;
+      }
+      const result = await extractCookiesFromTab(tab);
+      sendResponse(result);
+    });
+    return true;
+  }
+
+  return handleKeepaliveMessage(message, sendResponse);
 });

@@ -12,7 +12,7 @@ if errorlevel 1 (
 
 echo.
 echo =========================================
-echo  请将 dist\一键提取Cookie.zip 拖入浏览器安装
+echo  请将 dist\Cookie工具.zip 拖入浏览器安装
 echo  1. 打开 chrome://extensions 或 edge://extensions
 echo  2. 开启【开发者模式】
 echo  3. 将 zip 文件拖入页面即可安装或更新
@@ -20,5 +20,5 @@ echo  更新时若出现重复扩展，请删除旧版后重新拖入
 echo =========================================
 echo.
 
-explorer /select,"%~dp0dist\一键提取Cookie.zip"
+explorer /select,"%~dp0dist\Cookie工具.zip"
 pause

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cookie 工具</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Cookie 工具</h1>
+    <p class="subtitle">提取当前页 Cookie，后台保持数据银行 session 活跃</p>
+
+    <section class="section">
+      <h2>Cookie 提取</h2>
+      <p class="hint" id="tabHint">—</p>
+      <button type="button" id="extractCookie" class="btn primary">
+        提取当前标签页 Cookie
+      </button>
+      <p class="extract-feedback" id="extractFeedback" hidden></p>
+    </section>
+
+    <hr class="divider">
+
+    <section class="section">
+      <h2>数据银行保活</h2>
+      <p class="hint">防止闲置后 session 过期需刷新页面</p>
+
+      <label class="row switch-row">
+        <span>启用保活</span>
+        <input type="checkbox" id="enabled" checked>
+      </label>
+
+      <label class="row">
+        <span>间隔（分钟）</span>
+        <select id="interval">
+          <option value="5">5</option>
+          <option value="8" selected>8</option>
+          <option value="10">10</option>
+        </select>
+      </label>
+
+      <div class="status" id="statusBox">
+        <div class="status-line">
+          <span class="label">上次保活：</span><span id="lastTime">—</span>
+        </div>
+        <div class="status-line">
+          <span class="label">结果：</span><span id="lastResult">—</span>
+        </div>
+        <div class="status-line error" id="errorLine" hidden></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="runNow" class="btn secondary">立即保活</button>
+        <a
+          href="https://databank.tmall.com/"
+          target="_blank"
+          rel="noopener"
+          class="btn link"
+        >打开数据银行</a>
+      </div>
+    </section>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

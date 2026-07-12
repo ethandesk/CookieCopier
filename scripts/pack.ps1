@@ -61,7 +61,7 @@ $buildScript = Join-Path $PSScriptRoot "build.ps1"
 $staging = Join-Path $root ".staging"
 $dist = Join-Path $root "dist"
 $srcManifestPath = Join-Path $root "src\manifest.json"
-$zipName = "一键提取Cookie.zip"
+$zipName = "Cookie工具.zip"
 $zipPath = Join-Path $dist $zipName
 
 if (-not $Version) {
