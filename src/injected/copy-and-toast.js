@@ -7,31 +7,7 @@ const TOAST_COLORS = {
   error: '#f44336',
 };
 
-function copyAndShowToast(message, type, text) {
-  function fallbackCopy(value) {
-    const textArea = document.createElement('textarea');
-    textArea.value = value;
-    textArea.style.position = 'fixed';
-    textArea.style.opacity = '0';
-    document.body.appendChild(textArea);
-    textArea.focus();
-    textArea.select();
-    try {
-      document.execCommand('copy');
-    } catch (err) {
-      console.error('无法复制', err);
-    }
-    document.body.removeChild(textArea);
-  }
-
-  if (text) {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
-    } else {
-      fallbackCopy(text);
-    }
-  }
-
+function showToast(message, type) {
   const toast = document.createElement('div');
   toast.textContent = message;
 

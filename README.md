@@ -47,9 +47,7 @@ npm run pack
 2. 确保已登录账号（建议按 F5 刷新页面）
 3. 点击浏览器右上角的扩展图标，打开弹窗
 4. 点击「提取当前标签页 Cookie」
-5. 页面顶部闪现绿色提示「提取并复制Cookie成功」，Cookie 已在剪贴板中
-
-首次提取时，部分网站可能提示「想要查看复制到剪贴板的文本和图像」，请选择**允许**。
+5. 弹窗显示「已复制 N 条 Cookie」且页面顶部闪现绿色提示后，Cookie 已写入剪贴板
 
 ### 数据银行保活
 
@@ -101,8 +99,8 @@ CookieCopier/
 ## 技术说明
 
 - **Manifest V3** + ES Module Service Worker
-- Cookie 提取：弹窗发消息 → `background/index.js` 读取 Cookie → 两次 `executeScript` 注入页面脚本完成复制与 Toast
-- 注入脚本（`injected/copy-and-toast.js`）须自包含，不能引用外部变量或使用 import
+- Cookie 提取：弹窗发消息 → `background/index.js` 读取 Cookie → 弹窗在获得 `clipboardWrite` 权限的扩展上下文中复制 → 成功后两次 `executeScript` 注入页面 Toast
+- 注入脚本（`injected/copy-and-toast.js`）仅负责 Toast，须自包含，不能引用外部变量或使用 import
 - 数据银行保活：定时请求首页与 `getSaasProjectInSameDepartment` 接口，由浏览器自动携带/更新 `db_base`、`db_smart` 等 session Cookie；未登录时自动跳过
 
 ## License

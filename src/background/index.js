@@ -25,17 +25,17 @@ function showBadge(tabId, text, color) {
   }, BADGE_CLEAR_MS);
 }
 
-async function showPageToast(tabId, message, type, text) {
+async function showPageToast(tabId, message, type) {
   await chrome.scripting.executeScript({
     target: { tabId },
     files: ['injected/copy-and-toast.js'],
   });
   await chrome.scripting.executeScript({
     target: { tabId },
-    func: (msg, toastType, copyText) => {
-      copyAndShowToast(msg, toastType, copyText);
+    func: (msg, toastType) => {
+      showToast(msg, toastType);
     },
-    args: [message, type, text ?? ''],
+    args: [message, type],
   });
 }
 
@@ -48,16 +48,15 @@ async function extractCookiesFromTab(tab) {
     const { text, count } = await getCookieString(tab.url);
 
     if (count === 0) {
-      await showPageToast(tab.id, '当前页面没有可提取的 Cookie', 'warning', '');
+      await showPageToast(tab.id, '当前页面没有可提取的 Cookie', 'warning');
       return { ok: false, error: 'empty' };
     }
 
-    await showPageToast(tab.id, '提取并复制Cookie成功', 'success', text);
-    return { ok: true, count };
+    return { ok: true, count, text };
   } catch (err) {
     console.error('Cookie提取失败:', err);
     try {
-      await showPageToast(tab.id, '提取失败，请刷新后重试', 'error', '');
+      await showPageToast(tab.id, '提取失败，请刷新后重试', 'error');
     } catch {
       showBadge(tab.id, '!', '#f44336');
     }
@@ -77,6 +76,23 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       }
       const result = await extractCookiesFromTab(tab);
       sendResponse(result);
+    });
+    return true;
+  }
+
+  if (message?.type === 'showCopyToast') {
+    chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
+      const tab = tabs[0];
+      if (!tab?.id || isRestrictedUrl(tab.url)) {
+        sendResponse({ ok: false });
+        return;
+      }
+      try {
+        await showPageToast(tab.id, '提取并复制 Cookie 成功', 'success');
+        sendResponse({ ok: true });
+      } catch {
+        sendResponse({ ok: false });
+      }
     });
     return true;
   }

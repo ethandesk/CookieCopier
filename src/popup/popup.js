@@ -89,35 +89,52 @@ async function loadSettings() {
   renderStatus(data);
 }
 
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.position = 'fixed';
+    textArea.style.opacity = '0';
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    try {
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      document.body.removeChild(textArea);
+    }
+  }
+}
+
 extractBtn.addEventListener('click', () => {
   hideExtractFeedback();
   extractBtn.disabled = true;
   extractBtn.textContent = '提取中…';
-  chrome.runtime.sendMessage({ type: 'extractCookie' }, (result) => {
-    extractBtn.disabled = false;
-    extractBtn.textContent = '提取当前标签页 Cookie';
-
+  chrome.runtime.sendMessage({ type: 'extractCookie' }, async (result) => {
     if (chrome.runtime.lastError) {
       showExtractFeedback('提取失败，请刷新后重试', 'error');
-      return;
-    }
-
-    if (result?.ok) {
-      showExtractFeedback(`已复制 ${result.count} 条 Cookie`, 'success');
-      return;
-    }
-
-    if (result?.error === 'restricted') {
+    } else if (result?.ok) {
+      if (await copyText(result.text)) {
+        chrome.runtime.sendMessage({ type: 'showCopyToast' });
+        showExtractFeedback(`已复制 ${result.count} 条 Cookie`, 'success');
+      } else {
+        showExtractFeedback('复制失败，请检查浏览器剪贴板权限', 'error');
+      }
+    } else if (result?.error === 'restricted') {
       showExtractFeedback('当前页面不支持提取', 'warning');
-      return;
-    }
-
-    if (result?.error === 'empty') {
+    } else if (result?.error === 'empty') {
       showExtractFeedback('当前页面没有可提取的 Cookie', 'warning');
-      return;
+    } else {
+      showExtractFeedback('提取失败，请刷新后重试', 'error');
     }
 
-    showExtractFeedback('提取失败，请刷新后重试', 'error');
+    extractBtn.disabled = false;
+    extractBtn.textContent = '提取当前标签页 Cookie';
   });
 });
 
