@@ -1,8 +1,7 @@
 const ALARM_NAME = 'keepalive';
-const DEFAULT_INTERVAL = 8;
+const INTERVAL_MINUTES = 8;
+const LEGACY_SETTING_KEYS = ['enabled', 'intervalMinutes'];
 const STORAGE_KEYS = {
-  enabled: 'enabled',
-  intervalMinutes: 'intervalMinutes',
   lastStatus: 'lastStatus',
   lastError: 'lastError',
   lastKeepaliveAt: 'lastKeepaliveAt',
@@ -21,17 +20,6 @@ function apiHeaders() {
   return {
     accept: '*/*',
     'x-requested-with': 'XMLHttpRequest',
-  };
-}
-
-async function getSettings() {
-  const data = await chrome.storage.local.get({
-    [STORAGE_KEYS.enabled]: true,
-    [STORAGE_KEYS.intervalMinutes]: DEFAULT_INTERVAL,
-  });
-  return {
-    enabled: data[STORAGE_KEYS.enabled],
-    intervalMinutes: data[STORAGE_KEYS.intervalMinutes],
   };
 }
 
@@ -104,11 +92,6 @@ async function refreshProjectContext() {
 }
 
 async function runKeepaliveCycle() {
-  const { enabled } = await getSettings();
-  if (!enabled) {
-    return;
-  }
-
   const loggedIn = await isLoggedIn();
   if (!loggedIn) {
     await saveStatus('skipped', '未登录数据银行，请先打开网页登录');
@@ -118,51 +101,21 @@ async function runKeepaliveCycle() {
   await refreshProjectContext();
 }
 
-async function scheduleAlarm(intervalMinutes) {
+async function scheduleAlarm() {
   await chrome.alarms.clear(ALARM_NAME);
-  const minutes = Math.max(1, Number(intervalMinutes) || DEFAULT_INTERVAL);
-  await chrome.alarms.create(ALARM_NAME, { periodInMinutes: minutes });
+  await chrome.alarms.create(ALARM_NAME, {
+    periodInMinutes: INTERVAL_MINUTES,
+  });
 }
 
-async function applySettingsAndMaybeRun({ runImmediately = false } = {}) {
-  const { enabled, intervalMinutes } = await getSettings();
-  if (!enabled) {
-    await chrome.alarms.clear(ALARM_NAME);
-    return;
-  }
-  await scheduleAlarm(intervalMinutes);
+async function scheduleKeepalive({ runImmediately = false } = {}) {
+  await scheduleAlarm();
   if (runImmediately) {
     await runKeepaliveCycle();
   }
 }
 
 export function handleKeepaliveMessage(message, sendResponse) {
-  if (message?.type === 'getStatus') {
-    chrome.storage.local.get(null).then((data) => sendResponse(data));
-    return true;
-  }
-  if (message?.type === 'setEnabled') {
-    chrome.storage.local
-      .set({ [STORAGE_KEYS.enabled]: !!message.enabled })
-      .then(() => {
-        applySettingsAndMaybeRun({ runImmediately: message.enabled });
-        sendResponse({ ok: true });
-      });
-    return true;
-  }
-  if (message?.type === 'setInterval') {
-    const minutes = Math.max(
-      1,
-      Number(message.intervalMinutes) || DEFAULT_INTERVAL
-    );
-    chrome.storage.local
-      .set({ [STORAGE_KEYS.intervalMinutes]: minutes })
-      .then(() => {
-        applySettingsAndMaybeRun({ runImmediately: false });
-        sendResponse({ ok: true });
-      });
-    return true;
-  }
   if (message?.type === 'runNow') {
     runKeepaliveCycle().then(() => sendResponse({ ok: true }));
     return true;
@@ -172,11 +125,13 @@ export function handleKeepaliveMessage(message, sendResponse) {
 
 export function initKeepalive() {
   chrome.runtime.onInstalled.addListener(() => {
-    applySettingsAndMaybeRun({ runImmediately: true });
+    chrome.storage.local.remove(LEGACY_SETTING_KEYS).then(() => {
+      scheduleKeepalive({ runImmediately: true });
+    });
   });
 
   chrome.runtime.onStartup.addListener(() => {
-    applySettingsAndMaybeRun({ runImmediately: false });
+    scheduleKeepalive({ runImmediately: false });
   });
 
   chrome.alarms.onAlarm.addListener((alarm) => {

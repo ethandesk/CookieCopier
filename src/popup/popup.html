@@ -3,42 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cookie 工具</title>
+  <title>数据银行保活</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="container">
-    <h1>Cookie 工具</h1>
-    <p class="subtitle">提取当前页 Cookie，后台保持数据银行 session 活跃</p>
+    <header>
+      <h1>数据银行保活</h1>
+      <p class="subtitle">已自动开启，每 8 分钟在后台执行一次</p>
+    </header>
 
     <section class="section">
-      <h2>Cookie 提取</h2>
-      <p class="hint" id="tabHint">—</p>
-      <button type="button" id="extractCookie" class="btn primary">
-        提取当前标签页 Cookie
-      </button>
-      <p class="extract-feedback" id="extractFeedback" hidden></p>
-    </section>
-
-    <hr class="divider">
-
-    <section class="section">
-      <h2>数据银行保活</h2>
-      <p class="hint">防止闲置后 session 过期需刷新页面</p>
-
-      <label class="row switch-row">
-        <span>启用保活</span>
-        <input type="checkbox" id="enabled" checked>
-      </label>
-
-      <label class="row">
-        <span>间隔（分钟）</span>
-        <select id="interval">
-          <option value="5">5</option>
-          <option value="8" selected>8</option>
-          <option value="10">10</option>
-        </select>
-      </label>
+      <div class="automatic-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div>
+          <strong>自动保活运行中</strong>
+          <p>浏览器保持打开即可，无需让数据银行标签页停留在前台。</p>
+        </div>
+      </div>
 
       <div class="status" id="statusBox">
         <div class="status-line">
@@ -60,6 +42,10 @@
         >打开数据银行</a>
       </div>
     </section>
+
+    <p class="footer-hint">
+      左键单击扩展图标可直接提取并复制当前网页 Cookie。
+    </p>
   </div>
   <script src="popup.js"></script>
 </body>

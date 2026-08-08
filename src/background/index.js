@@ -25,18 +25,19 @@ function showBadge(tabId, text, color) {
   }, BADGE_CLEAR_MS);
 }
 
-async function showPageToast(tabId, message, type) {
+async function copyAndShowPageToast(tabId, message, type, text = '') {
   await chrome.scripting.executeScript({
     target: { tabId },
     files: ['injected/copy-and-toast.js'],
   });
-  await chrome.scripting.executeScript({
+  const [{ result }] = await chrome.scripting.executeScript({
     target: { tabId },
-    func: (msg, toastType) => {
-      showToast(msg, toastType);
+    func: (msg, toastType, cookieText) => {
+      return globalThis.copyAndShowToast(msg, toastType, cookieText);
     },
-    args: [message, type],
+    args: [message, type, text],
   });
+  return result;
 }
 
 async function extractCookiesFromTab(tab) {
@@ -48,15 +49,25 @@ async function extractCookiesFromTab(tab) {
     const { text, count } = await getCookieString(tab.url);
 
     if (count === 0) {
-      await showPageToast(tab.id, '当前页面没有可提取的 Cookie', 'warning');
+      await copyAndShowPageToast(
+        tab.id,
+        '当前页面没有可提取的 Cookie',
+        'warning'
+      );
       return { ok: false, error: 'empty' };
     }
 
-    return { ok: true, count, text };
+    const copied = await copyAndShowPageToast(
+      tab.id,
+      '提取并复制 Cookie 成功',
+      'success',
+      text
+    );
+    return copied ? { ok: true, count } : { ok: false, error: 'copy_failed' };
   } catch (err) {
     console.error('Cookie提取失败:', err);
     try {
-      await showPageToast(tab.id, '提取失败，请刷新后重试', 'error');
+      await copyAndShowPageToast(tab.id, '提取失败，请刷新后重试', 'error');
     } catch {
       showBadge(tab.id, '!', '#f44336');
     }
@@ -66,36 +77,17 @@ async function extractCookiesFromTab(tab) {
 
 initKeepalive();
 
+chrome.action.onClicked.addListener(async (tab) => {
+  if (!tab.id || isRestrictedUrl(tab.url)) {
+    if (tab.id) {
+      showBadge(tab.id, '!', '#f44336');
+    }
+    return;
+  }
+
+  await extractCookiesFromTab(tab);
+});
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message?.type === 'extractCookie') {
-    chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
-      const tab = tabs[0];
-      if (!tab?.id) {
-        sendResponse({ ok: false, error: 'no_tab' });
-        return;
-      }
-      const result = await extractCookiesFromTab(tab);
-      sendResponse(result);
-    });
-    return true;
-  }
-
-  if (message?.type === 'showCopyToast') {
-    chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
-      const tab = tabs[0];
-      if (!tab?.id || isRestrictedUrl(tab.url)) {
-        sendResponse({ ok: false });
-        return;
-      }
-      try {
-        await showPageToast(tab.id, '提取并复制 Cookie 成功', 'success');
-        sendResponse({ ok: true });
-      } catch {
-        sendResponse({ ok: false });
-      }
-    });
-    return true;
-  }
-
   return handleKeepaliveMessage(message, sendResponse);
 });

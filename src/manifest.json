@@ -1,25 +1,26 @@
 {
   "manifest_version": 3,
   "name": "Cookie 工具",
-  "version": "2.1.1",
+  "version": "2.2.1",
   "description": "提取当前页 Cookie；后台保持数据银行 session 活跃",
   "permissions": [
     "cookies",
-    "clipboardWrite",
     "activeTab",
     "scripting",
     "alarms",
     "storage"
   ],
-  "host_permissions": ["<all_urls>"],
+  "host_permissions": [
+    "<all_urls>"
+  ],
   "background": {
     "service_worker": "background/index.js",
     "type": "module"
   },
   "action": {
-    "default_title": "Cookie 工具",
-    "default_popup": "popup/popup.html"
+    "default_title": "点击提取并复制 Cookie"
   },
+  "options_page": "popup/popup.html",
   "icons": {
     "16": "icons/icon.png",
     "48": "icons/icon.png",
